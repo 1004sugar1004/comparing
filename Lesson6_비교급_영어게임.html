@@ -222,6 +222,26 @@
     *, *::before, *::after { transition: none !important; }
   }
 
+
+
+.home-layout{border-radius:20px;overflow:hidden;box-shadow:10px 12px 0 #17151c}
+.comparison-demo{margin-top:14px;text-align:center;grid-column:1/-1}
+.comparison-stage{height:200px;position:relative;perspective:700px;overflow:hidden}
+.comparison-floor{position:absolute;bottom:10px;left:10%;width:80%;height:100px;background:#e1d6ff;transform:rotateX(65deg);border-radius:50%;box-shadow:0 12px 0 #b3a2d1}
+.comparison-tower{position:absolute;bottom:35px;width:64px;--height:85px;height:var(--height);transform-style:preserve-3d;transform:rotateX(calc(-13deg + var(--tilt-x,0deg))) rotateY(calc(-28deg + var(--tilt-y,0deg)));transition:height .7s cubic-bezier(.16,1,.3,1)}
+.tower-a{left:25%;--face:#ff9bda;--side:#cf679f;--top:#ffc9e9}
+.tower-b{left:60%;--height:145px;--face:#62c9f4;--side:#368cb2;--top:#b0e6ff}
+.comparison-tower i{display:block;position:absolute;font-style:normal;border:2px solid #17151c}
+.tower-front{inset:0;background:var(--face);transform:translateZ(32px);font-size:30px;font-weight:900;padding-top:12px}
+.tower-side{height:100%;width:64px;background:var(--side);transform:rotateY(90deg) translateZ(32px)}
+.tower-top{width:64px;height:64px;background:var(--top);transform:rotateX(90deg) translateZ(32px)}
+.comparison-demo.swapped .tower-a{--height:145px}.comparison-demo.swapped .tower-b{--height:85px}
+.comparison-demo p{font-size:18px;font-weight:800;margin:0 0 10px}
+.comparison-switch{background:var(--yellow);border:2px solid var(--ink);border-radius:8px;padding:9px 18px;min-height:44px;font-weight:800;box-shadow:3px 4px 0 var(--ink)}
+.game-card{transform-style:preserve-3d}
+@media(hover:hover){.game-card:hover{transform:perspective(800px) rotateY(-3deg) translateX(-4px)}}
+@media(prefers-reduced-motion:reduce){.comparison-tower{transition:none}.game-card:hover{transform:none}}
+
 </style>
 </head>
 <body>
@@ -242,7 +262,14 @@
           <span class="chip">taller</span><span class="chip">faster</span><span class="chip">stronger</span>
           <span class="chip">bigger</span><span class="chip">heavier</span><span class="chip">longer</span>
         </div>
-        <div class="poster-type" aria-hidden="true"><span>−er</span></div>
+        <div class="comparison-demo">
+          <div class="comparison-stage" aria-hidden="true"><div class="comparison-floor"></div>
+            <div class="comparison-tower tower-a"><i class="tower-front">A</i><i class="tower-side"></i><i class="tower-top"></i></div>
+            <div class="comparison-tower tower-b"><i class="tower-front">B</i><i class="tower-side"></i><i class="tower-top"></i></div>
+          </div>
+          <p id="comparisonCaption" lang="en" aria-live="polite">B is taller than A.</p>
+          <button type="button" class="comparison-switch" id="comparisonSwitch">높이 바꿔 보기</button>
+        </div>
       </div>
       <section class="game-picker" aria-labelledby="game-picker-title">
         <h2 id="game-picker-title">게임 고르기</h2>
@@ -806,7 +833,7 @@ function loop(){
 /* 초기화 */
 refreshStars();
 updateLevelUI();
-const poster = document.querySelector('.poster-type');
+const poster = document.querySelector('.comparison-stage');
 const posterMotion = window.matchMedia('(prefers-reduced-motion: no-preference)');
 poster.addEventListener('pointermove', event => {
   if (!posterMotion.matches || event.pointerType === 'touch') return;
@@ -822,6 +849,12 @@ function resetPosterTilt() {
 }
 poster.addEventListener('pointerleave', resetPosterTilt);
 posterMotion.addEventListener('change', resetPosterTilt);
+</script>
+<script>
+document.getElementById('comparisonSwitch').addEventListener('click',function(){
+  const swapped=document.querySelector('.comparison-demo').classList.toggle('swapped');
+  document.getElementById('comparisonCaption').textContent=swapped?'A is taller than B.':'B is taller than A.';
+});
 </script>
 </body>
 </html>
